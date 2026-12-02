@@ -1,19 +1,21 @@
 import { ArrowUpRight, MessageCircle, Phone } from 'lucide-react';
-import { HOTEL_INFO } from '../data/hotelData';
-
-const FOOTER_LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Accommodations', href: '#rooms' },
-  { label: 'Services', href: '#amenities' },
-  { label: 'Gallery', href: '#gallery' },
-  { label: 'Nearby', href: '#attractions' },
-  { label: 'Location', href: '#location' },
-  { label: 'Contact', href: '#contact' },
-];
+import { useLanguage } from '../context/LanguageContext';
+import { HOTEL_IMAGES, HOTEL_INFO } from '../data/hotelData';
 
 export function Footer() {
+  const { t } = useLanguage();
   const year = new Date().getFullYear();
+
+  const footerLinks = [
+    { label: t.nav.home, href: '#home' },
+    { label: t.nav.about, href: '#about' },
+    { label: t.nav.rooms, href: '#rooms' },
+    { label: t.nav.services, href: '#amenities' },
+    { label: t.nav.gallery, href: '#gallery' },
+    { label: t.nav.nearby, href: '#attractions' },
+    { label: t.nav.location, href: '#location' },
+    { label: t.nav.contact, href: '#contact' },
+  ];
 
   return (
     <footer className="border-t border-[#D4AF6A]/20 bg-[#04060D] py-14 text-[#C9C3B8]">
@@ -22,24 +24,34 @@ export function Footer() {
           <div className="md:col-span-5">
             <a
               href="#home"
-              className="font-serif text-2xl font-semibold tracking-wider text-[#F5F1E8]"
+              className="inline-flex items-center gap-3 font-serif text-2xl font-semibold tracking-wider text-[#F5F1E8] transition-colors hover:text-[#E6C98F]"
             >
-              HOTEL K VILLA
+              <img
+                src={HOTEL_IMAGES.logoThumb}
+                alt="Hotel K Villa Logo"
+                width={40}
+                height={40}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="h-10 w-10 border border-[#D4AF6A]/60 object-cover object-center shrink-0"
+              />
+              <span>HOTEL K VILLA</span>
             </a>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#9CA6BA]">
-              {HOTEL_INFO.address}
+              {t.location.address}
             </p>
             <p className="mt-3 text-xs text-[#D4AF6A]">
-              Google Rating: {HOTEL_INFO.ratingScore}/{HOTEL_INFO.ratingScale} ({HOTEL_INFO.reviewCount} Reviews)
+              {t.about.googleRatingLabel}: {HOTEL_INFO.ratingScore}/{HOTEL_INFO.ratingScale} ({HOTEL_INFO.reviewCount} {t.about.reviewsWord})
             </p>
           </div>
 
           <div className="md:col-span-4">
             <p className="text-xs font-semibold tracking-wider text-[#D4AF6A]">
-              Explore
+              {t.footer.exploreHeading}
             </p>
             <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
-              {FOOTER_LINKS.map((link) => (
+              {footerLinks.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
@@ -54,7 +66,7 @@ export function Footer() {
 
           <div className="md:col-span-3">
             <p className="text-xs font-semibold tracking-wider text-[#D4AF6A]">
-              Direct Desk
+              {t.footer.directDeskHeading}
             </p>
             <div className="mt-4 space-y-3 text-sm">
               <a
@@ -71,7 +83,7 @@ export function Footer() {
                 className="flex items-center gap-2 transition-colors hover:text-[#E6C98F]"
               >
                 <MessageCircle className="h-4 w-4 text-[#D4AF6A]" />
-                <span>WhatsApp Desk</span>
+                <span>{t.footer.whatsappDesk}</span>
               </a>
               <a
                 href={HOTEL_INFO.googleMapsUrl}
@@ -79,7 +91,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-[#E6C98F]"
               >
-                <span>Google Maps Directions</span>
+                <span>{t.footer.directionsLink}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>
@@ -87,8 +99,10 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#8D96AA] sm:flex-row sm:items-center">
-          <p>© {year} Hotel K Villa, Sarkhej, Ahmedabad. All rights reserved.</p>
-          <p>Ujala Circle · R.R. Estate · Gujarat 382210</p>
+          <p>
+            © {year} {t.footer.copyrightSuffix}
+          </p>
+          <p>{t.footer.subLocation}</p>
         </div>
       </div>
     </footer>

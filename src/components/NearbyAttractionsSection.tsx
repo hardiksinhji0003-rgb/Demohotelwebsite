@@ -1,26 +1,27 @@
-import { NEARBY_ATTRACTIONS } from '../data/hotelData';
+import { useLanguage } from '../context/LanguageContext';
 
 export function NearbyAttractionsSection() {
+  const { t } = useLanguage();
+
   return (
-    <section id="attractions" className="relative bg-[#F8F5EE] py-20 text-[#0B1120] sm:py-28">
+    <section id="attractions" className="section-optimize relative bg-[#F8F5EE] py-20 text-[#0B1120] sm:py-28">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col justify-between gap-6 border-b border-[#0B1120]/15 pb-10 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-sm font-medium tracking-wide text-[#8E6B2B]">
-              Sarkhej &amp; Greater Ahmedabad
+              {t.attractions.kicker}
             </p>
-            <h2 className="mt-2 font-serif text-[clamp(2rem,3.6vw,3.1rem)] font-semibold leading-[1.12] text-[#0B1120] [text-wrap:balance]">
-              Notable Landmarks &amp; Corridors Nearby
+            <h2 className="mt-2 font-serif text-[clamp(1.9rem,3.4vw,2.95rem)] font-semibold leading-[1.18] text-[#0B1120] [text-wrap:balance]">
+              {t.attractions.headline}
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[#4B5563]">
-            Conveniently situated near Ujala Circle, Hotel K Villa links guests to Sarkhej’s
-            architectural heritage and Ahmedabad’s primary commercial arteries.
+            {t.attractions.subtitle}
           </p>
         </div>
 
         <div className="mt-12 divide-y divide-[#0B1120]/12 border-b border-[#0B1120]/12">
-          {NEARBY_ATTRACTIONS.map((place) => (
+          {t.attractions.items.map((place) => (
             <div
               key={place.index}
               className="grid grid-cols-1 gap-4 py-7 transition-colors duration-200 hover:bg-[#0B1120]/[0.025] md:grid-cols-12 md:items-baseline md:px-4"

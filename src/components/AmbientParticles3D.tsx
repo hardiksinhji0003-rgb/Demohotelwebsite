@@ -13,9 +13,9 @@ interface Particle3D {
 }
 
 /**
- * Subtle 3D perspective golden ambient particle field.
- * Uses hardware-friendly 2D canvas projection of 3D coordinates with mouse parallax
- * and respects prefers-reduced-motion.
+ * High-performance 3D perspective golden ambient particle field.
+ * Uses a single pre-rendered sprite texture and pauses offscreen via IntersectionObserver
+ * to keep scrolling locked at 60/120 FPS on both mobile and desktop.
  */
 export function AmbientParticles3D({ className = '' }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -23,26 +23,43 @@ export function AmbientParticles3D({ className = '' }: { className?: string }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let animationFrameId = 0;
+    let isVisible = true;
     let width = 0;
     let height = 0;
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
 
+    // Pre-render one soft golden bokeh sprite to avoid per-frame gradient allocations
+    const spriteSize = 48;
+    const spriteCanvas = document.createElement('canvas');
+    spriteCanvas.width = spriteSize;
+    spriteCanvas.height = spriteSize;
+    const sCtx = spriteCanvas.getContext('2d');
+    if (sCtx) {
+      const half = spriteSize / 2;
+      const grad = sCtx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0, 'rgba(230, 201, 143, 0.95)');
+      grad.addColorStop(0.42, 'rgba(212, 175, 106, 0.38)');
+      grad.addColorStop(1, 'rgba(212, 175, 106, 0)');
+      sCtx.fillStyle = grad;
+      sCtx.fillRect(0, 0, spriteSize, spriteSize);
+    }
+
     const depth = 900;
-    const particleCount = 64;
+    const particleCount = window.innerWidth < 640 ? 26 : 42;
     const particles: Particle3D[] = [];
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const rect = canvas.getBoundingClientRect();
       width = rect.width || window.innerWidth;
       height = rect.height || window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
@@ -53,23 +70,37 @@ export function AmbientParticles3D({ className = '' }: { className?: string }) {
           x: (Math.random() - 0.5) * width * 1.4,
           y: (Math.random() - 0.5) * height * 1.4,
           z: Math.random() * depth + 120,
-          vx: (Math.random() - 0.5) * 0.18,
-          vy: -0.08 - Math.random() * 0.22,
-          vz: (Math.random() - 0.5) * 0.25,
-          size: 1.1 + Math.random() * 2.1,
-          alpha: 0.18 + Math.random() * 0.45,
+          vx: (Math.random() - 0.5) * 0.16,
+          vy: -0.08 - Math.random() * 0.2,
+          vz: (Math.random() - 0.5) * 0.22,
+          size: 1.2 + Math.random() * 2.1,
+          alpha: 0.22 + Math.random() * 0.48,
           phase: Math.random() * Math.PI * 2,
         });
       }
     };
 
     const handlePointerMove = (e: MouseEvent) => {
-      if (prefersReducedMotion) return;
+      if (prefersReducedMotion || !isVisible) return;
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      pointer.targetX = nx * 42;
-      pointer.targetY = ny * 28;
+      pointer.targetX = nx * 36;
+      pointer.targetY = ny * 24;
     };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const nextVisible = Boolean(entry?.isIntersecting);
+        if (nextVisible && !isVisible && !prefersReducedMotion) {
+          isVisible = true;
+          animationFrameId = window.requestAnimationFrame(renderFrame);
+        } else {
+          isVisible = nextVisible;
+        }
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(canvas);
 
     resize();
     seedParticles();
@@ -79,6 +110,7 @@ export function AmbientParticles3D({ className = '' }: { className?: string }) {
 
     let time = 0;
     const renderFrame = () => {
+      if (!isVisible) return;
       time += 0.012;
       ctx.clearRect(0, 0, width, height);
 
@@ -93,7 +125,7 @@ export function AmbientParticles3D({ className = '' }: { className?: string }) {
         const p = particles[i];
 
         if (!prefersReducedMotion) {
-          p.x += p.vx + Math.sin(time + p.phase) * 0.06;
+          p.x += p.vx + Math.sin(time + p.phase) * 0.05;
           p.y += p.vy;
           p.z += p.vz;
 
@@ -108,26 +140,24 @@ export function AmbientParticles3D({ className = '' }: { className?: string }) {
         const screenX = cx + (p.x - pointer.x * (1 - p.z / depth)) * scale;
         const screenY = cy + (p.y - pointer.y * (1 - p.z / depth)) * scale;
 
-        if (screenX < -20 || screenX > width + 20 || screenY < -20 || screenY > height + 20) {
+        if (screenX < -24 || screenX > width + 24 || screenY < -24 || screenY > height + 24) {
           continue;
         }
 
-        const radius = p.size * scale * 1.45;
+        const drawSize = p.size * scale * 9.5;
         const shimmer = 0.78 + Math.sin(time * 1.5 + p.phase) * 0.22;
-        const opacity = p.alpha * scale * shimmer * 1.35;
-
-        const gradient = ctx.createRadialGradient(screenX, screenY, 0, screenX, screenY, radius * 3.2);
-        gradient.addColorStop(0, `rgba(230, 201, 143, ${Math.min(0.85, opacity)})`);
-        gradient.addColorStop(0.45, `rgba(212, 175, 106, ${Math.min(0.35, opacity * 0.45)})`);
-        gradient.addColorStop(1, 'rgba(212, 175, 106, 0)');
-
-        ctx.beginPath();
-        ctx.fillStyle = gradient;
-        ctx.arc(screenX, screenY, radius * 3.2, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = Math.min(0.9, p.alpha * scale * shimmer * 1.4);
+        ctx.drawImage(
+          spriteCanvas,
+          screenX - drawSize / 2,
+          screenY - drawSize / 2,
+          drawSize,
+          drawSize
+        );
       }
+      ctx.globalAlpha = 1;
 
-      if (!prefersReducedMotion) {
+      if (!prefersReducedMotion && isVisible) {
         animationFrameId = window.requestAnimationFrame(renderFrame);
       }
     };
@@ -135,6 +165,7 @@ export function AmbientParticles3D({ className = '' }: { className?: string }) {
     renderFrame();
 
     return () => {
+      observer.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', handlePointerMove);
       if (animationFrameId) window.cancelAnimationFrame(animationFrameId);

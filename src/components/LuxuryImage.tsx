@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Building2 } from 'lucide-react';
+import { getFallbackImageUrl } from '../data/hotelData';
 
 interface LuxuryImageProps {
   src: string;
@@ -7,6 +8,7 @@ interface LuxuryImageProps {
   title?: string;
   className?: string;
   loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export function LuxuryImage({
@@ -15,8 +17,10 @@ export function LuxuryImage({
   title,
   className = '',
   loading = 'lazy',
+  fetchPriority = 'auto',
 }: LuxuryImageProps) {
   const [hasError, setHasError] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   if (hasError) {
     return (
@@ -34,14 +38,25 @@ export function LuxuryImage({
     );
   }
 
+  const isWebp = src.endsWith('.webp');
+  const fallbackSrc = isWebp ? getFallbackImageUrl(src) : src;
+
   return (
-    <img
-      src={src}
-      alt={alt}
-      loading={loading}
-      referrerPolicy="no-referrer"
-      onError={() => setHasError(true)}
-      className={className}
-    />
+    <picture className="block h-full w-full">
+      {isWebp && <source srcSet={src} type="image/webp" />}
+      <img
+        src={fallbackSrc}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        fetchPriority={fetchPriority}
+        referrerPolicy="no-referrer"
+        onLoad={() => setIsLoaded(true)}
+        onError={() => setHasError(true)}
+        className={`${className} transition-opacity duration-300 ${
+          isLoaded || loading === 'eager' ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+    </picture>
   );
 }

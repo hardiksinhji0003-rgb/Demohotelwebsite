@@ -11,8 +11,9 @@ import { LocationSection } from './components/LocationSection';
 import { Navbar } from './components/Navbar';
 import { NearbyAttractionsSection } from './components/NearbyAttractionsSection';
 import { RoomsSection } from './components/RoomsSection';
+import { LanguageProvider } from './context/LanguageContext';
 
-export default function App() {
+function HotelWebsiteContent() {
   const [selectedRoomRequest, setSelectedRoomRequest] = useState<{
     title: string;
     timestamp: number;
@@ -56,5 +57,13 @@ export default function App() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <HotelWebsiteContent />
+    </LanguageProvider>
   );
 }
