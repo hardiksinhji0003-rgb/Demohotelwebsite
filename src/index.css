@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-obsidian: #060913;
+  --color-midnight: #0B1120;
+  --color-navy-elevated: #111A2E;
+  --color-champagne: #D4AF6A;
+  --color-champagne-light: #E6C98F;
+  --color-champagne-deep: #A68241;
+  --color-ivory: #F8F5EE;
+  --color-ivory-muted: #C9C3B8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #060913;
+    color: #F5F1E8;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Custom hairline metallic champagne gold divider */
+.gold-hairline {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 106, 0.25) 20%,
+    rgba(230, 201, 143, 0.75) 50%,
+    rgba(212, 175, 106, 0.25) 80%,
+    transparent 100%
+  );
+}
+
+/* Subtle luxury glass panel */
+.glass-navy {
+  background: rgba(11, 17, 32, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

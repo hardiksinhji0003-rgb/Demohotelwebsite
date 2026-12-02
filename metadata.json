@@ -1,0 +1,6 @@
+{
+  "name": "Hotel K Villa — Sarkhej, Ahmedabad",
+  "description": "Luxury boutique hospitality at Hotel K Villa, Ujala Circle, Sarkhej, Ahmedabad. Rated 4.9/5 on Google. Direct phone and WhatsApp stay enquiries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
