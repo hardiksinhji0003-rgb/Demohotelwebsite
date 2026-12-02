@@ -80,11 +80,11 @@ export function Navbar() {
             : 'bg-gradient-to-b from-[#060913]/85 to-transparent py-5'
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:gap-8 sm:px-6 lg:px-10">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 sm:gap-6 sm:px-6 lg:gap-8 lg:px-10">
           {/* Zone 1: Brand Logo & Single-line Wordmark */}
           <a
             href="#home"
-            className="inline-flex items-center gap-3 font-serif text-xl font-semibold tracking-wider text-[#F5F1E8] transition-colors hover:text-[#E6C98F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] sm:text-2xl whitespace-nowrap shrink-0"
+            className="inline-flex min-w-0 items-center gap-2 font-serif text-[17px] font-semibold tracking-wide text-[#F5F1E8] transition-colors hover:text-[#E6C98F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] sm:gap-3 sm:text-2xl sm:tracking-wider whitespace-nowrap md:shrink-0"
           >
             <img
               src={HOTEL_IMAGES.logoThumb}
@@ -94,9 +94,9 @@ export function Navbar() {
               decoding="async"
               fetchPriority="high"
               referrerPolicy="no-referrer"
-              className="h-9 w-9 border border-[#D4AF6A]/60 object-cover object-center shrink-0 sm:h-10 sm:w-10"
+              className="h-8 w-8 border border-[#D4AF6A]/60 object-cover object-center shrink-0 sm:h-10 sm:w-10"
             />
-            <span>HOTEL K VILLA</span>
+            <span className="truncate">HOTEL K VILLA</span>
           </a>
 
           {/* Zone 2: 5 concise single-line nav links */}
@@ -117,7 +117,7 @@ export function Navbar() {
           </nav>
 
           {/* Zone 3: Language Dropdown + Primary CTA / Mobile Menu */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Accessible Language Selector Dropdown */}
             <div ref={langDropdownRef} className="relative">
               <button
@@ -126,7 +126,7 @@ export function Navbar() {
                 aria-haspopup="listbox"
                 aria-expanded={langMenuOpen}
                 aria-label={t.nav.languageLabel}
-                className="inline-flex min-h-[42px] items-center gap-2 border border-[#D4AF6A]/40 bg-[#0B1120]/85 px-3 py-2 text-xs font-medium text-[#F5F1E8] transition-colors hover:border-[#D4AF6A] hover:text-[#E6C98F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[40px] items-center gap-1.5 border border-[#D4AF6A]/40 bg-[#0B1120]/85 px-2.5 py-1.5 text-xs font-medium text-[#F5F1E8] transition-colors hover:border-[#D4AF6A] hover:text-[#E6C98F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] sm:min-h-[42px] sm:gap-2 sm:px-3 sm:py-2 whitespace-nowrap shrink-0"
               >
                 <Globe className="h-3.5 w-3.5 text-[#D4AF6A] shrink-0" />
                 <span lang={activeLanguage.code} className="hidden sm:inline">
@@ -136,7 +136,7 @@ export function Navbar() {
                   {activeLanguage.shortLabel}
                 </span>
                 <ChevronDown
-                  className={`h-3.5 w-3.5 text-[#D4AF6A] transition-transform duration-200 ${
+                  className={`h-3.5 w-3.5 text-[#D4AF6A] transition-transform duration-200 shrink-0 ${
                     langMenuOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -190,7 +190,7 @@ export function Navbar() {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
-              className="inline-flex h-11 w-11 items-center justify-center border border-[#D4AF6A]/35 bg-[#0B1120]/80 text-[#F5F1E8] transition-colors hover:border-[#D4AF6A] hover:text-[#E6C98F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] md:hidden"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[#D4AF6A]/35 bg-[#0B1120]/80 text-[#F5F1E8] transition-colors hover:border-[#D4AF6A] hover:text-[#E6C98F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] md:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
